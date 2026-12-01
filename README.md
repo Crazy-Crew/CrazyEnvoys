@@ -45,7 +45,7 @@ Submit feedback or issues here via [github issues](https://github.com/Crazy-Crew
 - Upload any errors and relevant files through https://mclo.gs/ and copy the link to send to us.
 
 ### Plugin Statistics
-[![bStats Graph Data](https://bstats.org/signatures/bukkit/CrazyEnvoys.svg)](https://bstats.org/plugin/bukkit/CrazyEnvoys)
+[![bStats Graph Data](https://bstats.org/signatures/bukkit/CrazyEnvoy.svg)](https://bstats.org/plugin/bukkit/CrazyEnvoy)
 
 [contributors-shield]: https://img.shields.io/github/contributors-anon/Crazy-Crew/CrazyEnvoys.svg?style=flat&logo=appveyor
 [contributors-url]: https://github.com/Crazy-Crew/CrazyEnvoys/graphs/contributors
