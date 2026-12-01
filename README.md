@@ -36,7 +36,7 @@ Become a supporter @ [Kofi](https://ko-fi.com/ryderbelserion)<br>
 - *and much more! I can't list everything.*
 
 ![Support Banner](https://raw.githubusercontent.com/Crazy-Crew/Branding/main/repositories/crazyenvoys/banner/webp/support-1250.webp)<br>
-Submit feedback or issues here via [github issues](https://github.com/Crazy-Crew/CrazyEnvoys/issues), or visit our discord in the channel [#crazy-auctions](https://discord.com/channels/182615261403283459/1178545378564509786) to share your wonderful thoughts!
+Submit feedback or issues here via [github issues](https://github.com/Crazy-Crew/CrazyEnvoys/issues), or visit our discord in the channel [#crazy-envoys](https://discord.com/channels/182615261403283459/255937811428016130) to share your wonderful thoughts!
 
 ### Support Checklist
 - Describe your issue in detail as best as you can.
