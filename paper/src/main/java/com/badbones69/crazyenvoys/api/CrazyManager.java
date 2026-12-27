@@ -100,7 +100,7 @@ public class CrazyManager {
 
     private final List<Tier> tiers = new ArrayList<>();
     private final List<Tier> cachedChances = new ArrayList<>();
-    private final List<Material> blacklistedBlocks = new ArrayList<>();
+    private final Set<Material> blacklistedBlocks = new HashSet<>();
     private final List<UUID> ignoreMessages = new ArrayList<>();
     private final List<Calendar> warnings = new ArrayList<>();
 
@@ -243,33 +243,7 @@ public class CrazyManager {
         }
 
         // Loading the blacklisted blocks.
-        this.blacklistedBlocks.add(Material.WATER);
-        this.blacklistedBlocks.add(Material.LILY_PAD);
-        this.blacklistedBlocks.add(Material.LAVA);
-        this.blacklistedBlocks.add(Material.CHORUS_PLANT);
-        this.blacklistedBlocks.add(Material.KELP_PLANT);
-        this.blacklistedBlocks.add(Material.TALL_GRASS);
-        this.blacklistedBlocks.add(Material.CHORUS_FLOWER);
-        this.blacklistedBlocks.add(Material.SUNFLOWER);
-        this.blacklistedBlocks.add(Material.IRON_BARS);
-        this.blacklistedBlocks.add(Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
-        this.blacklistedBlocks.add(Material.IRON_TRAPDOOR);
-        this.blacklistedBlocks.add(Material.OAK_TRAPDOOR);
-        this.blacklistedBlocks.add(Material.OAK_FENCE);
-        this.blacklistedBlocks.add(Material.OAK_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.ACACIA_FENCE);
-        this.blacklistedBlocks.add(Material.BIRCH_FENCE);
-        this.blacklistedBlocks.add(Material.DARK_OAK_FENCE);
-        this.blacklistedBlocks.add(Material.JUNGLE_FENCE);
-        this.blacklistedBlocks.add(Material.NETHER_BRICK_FENCE);
-        this.blacklistedBlocks.add(Material.SPRUCE_FENCE);
-        this.blacklistedBlocks.add(Material.ACACIA_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.BIRCH_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.DARK_OAK_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.JUNGLE_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.SPRUCE_FENCE_GATE);
-        this.blacklistedBlocks.add(Material.GLASS_PANE);
-        this.blacklistedBlocks.add(Material.STONE_SLAB);
+        loadBlacklistedBlocks();
 
         if (Plugins.worldguard.isEnabled() && Plugins.worldedit.isEnabled()) {
             this.worldGuardSupportVersion = new WorldGuardSupport();
@@ -280,6 +254,38 @@ public class CrazyManager {
         this.locationSettings.fixLocations();
 
         this.flareSettings.load();
+    }
+
+    /**
+     * Load the blocks that random envoys will not land on.
+     */
+    private void loadBlacklistedBlocks() {
+        for (final String value : this.config.getProperty(ConfigKeys.envoys_blacklisted_blocks)) {
+            if (value.startsWith("#")) {
+                final NamespacedKey key = NamespacedKey.fromString(value.substring(1));
+                final Tag<Material> tag = key == null ? null : this.server.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
+
+                if (tag == null) {
+                    this.plugin.getComponentLogger().warn("The block tag {} in blacklisted-blocks does not exist.", value);
+
+                    continue;
+                }
+
+                this.blacklistedBlocks.addAll(tag.getValues());
+
+                continue;
+            }
+
+            final Material material = Material.matchMaterial(value);
+
+            if (material == null || !material.isBlock()) {
+                this.plugin.getComponentLogger().warn("The block {} in blacklisted-blocks does not exist.", value);
+
+                continue;
+            }
+
+            this.blacklistedBlocks.add(material);
+        }
     }
 
     /**
@@ -655,7 +661,10 @@ public class CrazyManager {
 
             List<Block> minimumRadiusBlocks = getBlocks(this.center.clone(), this.config.getProperty(ConfigKeys.envoys_min_radius));
 
-            while (this.locationSettings.getDropLocations().size() < maxSpawns) {
+            // The area may not hold enough valid blocks, so never search forever on the main thread.
+            int attempts = maxSpawns * 100;
+
+            while (this.locationSettings.getDropLocations().size() < maxSpawns && attempts-- > 0) {
                 int maxRadius = this.config.getProperty(ConfigKeys.envoys_max_radius);
                 Location location = this.center.clone();
                 location.add(-(maxRadius) + ThreadLocalRandom.current().nextInt(maxRadius * 2), 0, -(maxRadius) + ThreadLocalRandom.current().nextInt(maxRadius * 2));
@@ -673,6 +682,10 @@ public class CrazyManager {
                 if (block.getType() != Material.AIR) block = block.getLocation().add(0, 1, 0).getBlock();
 
                 this.locationSettings.addDropLocations(block);
+            }
+
+            if (this.locationSettings.getDropLocations().size() < maxSpawns) {
+                this.plugin.getComponentLogger().warn("Only {} of {} random locations were found, try a bigger max-radius or fewer blacklisted-blocks.", this.locationSettings.getDropLocations().size(), maxSpawns);
             }
 
             Files.users.getConfiguration().set("Locations.Spawned", getBlockList(locationSettings.getDropLocations()));

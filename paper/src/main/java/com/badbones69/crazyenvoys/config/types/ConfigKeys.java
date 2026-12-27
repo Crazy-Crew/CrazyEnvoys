@@ -123,6 +123,42 @@ public class ConfigKeys implements SettingsHolder {
     @Comment("The minimum distance from the middle the envoys will fall from the center.")
     public static final Property<Integer> envoys_min_radius = newProperty("envoys.generation.random-locations.min-radius", 20);
 
+    @Comment({
+            "The blocks that envoys will not land on. Set to [] to allow every block.",
+            "You can use block ids i.e. dirt_path, or block tags with a # in front i.e. '#minecraft:leaves'",
+            "Block Tags: https://minecraft.wiki/w/Block_tag_(Java_Edition)",
+            "Note: Only used by random-locations."
+    })
+    public static final Property<List<String>> envoys_blacklisted_blocks = newListProperty("envoys.generation.random-locations.blacklisted-blocks", List.of(
+            "water",
+            "lily_pad",
+            "lava",
+            "chorus_plant",
+            "kelp_plant",
+            "tall_grass",
+            "chorus_flower",
+            "sunflower",
+            "iron_bars",
+            "light_weighted_pressure_plate",
+            "iron_trapdoor",
+            "oak_trapdoor",
+            "oak_fence",
+            "oak_fence_gate",
+            "acacia_fence",
+            "birch_fence",
+            "dark_oak_fence",
+            "jungle_fence",
+            "nether_brick_fence",
+            "spruce_fence",
+            "acacia_fence_gate",
+            "birch_fence_gate",
+            "dark_oak_fence_gate",
+            "jungle_fence_gate",
+            "spruce_fence_gate",
+            "glass_pane",
+            "stone_slab"
+    ));
+
     @Comment("If all drop locations should be broadcast when an envoy starts.")
     public static final Property<Boolean> envoys_locations_broadcast = newProperty("envoys.broadcast", false);
 
